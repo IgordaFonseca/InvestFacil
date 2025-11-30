@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>InvestFacil - Entrar</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-card">
+      <header class="auth-header">
+        <div class="logo-text">InvestFacil</div>
+        <div class="auth-title">Entrar</div>
+      </header>
+
+      <form id="login-form" class="auth-form">
+        <div class="form-group">
+          <label for="cpf">CPF</label>
+          <div class="input-wrapper">
+            <span class="input-icon">👤</span>
+            <input
+              type="text"
+              id="cpf"
+              name="cpf"
+              placeholder="Digite seu CPF"
+              maxlength="14"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="senha">Senha</label>
+          <div class="input-wrapper">
+            <span class="input-icon">🔒</span>
+            <input
+              type="password"
+              id="senha"
+              name="senha"
+              placeholder="Digite sua senha"
+              required
+            />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary full-width">Entrar</button>
+
+        <p class="form-link-row">
+          <a href="#" class="form-link disabled-link">Esqueceu a senha?</a>
+        </p>
+
+        <div class="divider">
+          <span></span>
+        </div>
+
+        <p class="switch-auth-text">
+          Ainda não tem conta?
+        </p>
+
+        <a href="cadastro.html" class="btn-secondary full-width">
+          Cadastre-se grátis
+        </a>
+
+        <p id="login-message" class="form-message"></p>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+</body>
+</html>

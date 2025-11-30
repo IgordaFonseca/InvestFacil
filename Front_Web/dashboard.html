@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>InvestFacil - Dashboard</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="dashboard-body">
+  <header class="topbar">
+  <div class="topbar-left">
+    <div class="logo-text topbar-logo">InvestFacil</div>
+
+    <div class="carteira-selector">
+      <label for="select-carteira">Carteira:</label>
+      <select id="select-carteira"></select>
+    </div>
+
+    <!-- BOTÃO DE LOGOUT AQUI -->
+    <button id="btn-logout" class="btn-logout">Sair</button>
+  </div>
+
+  <div class="topbar-right">
+    <span id="usuario-nome-label"></span>
+  </div>
+</header>
+
+
+  <nav class="dashboard-nav">
+    <a href="dashboard.html" class="nav-link nav-link-active">Resumo</a>
+    <a href="dividendos.html" class="nav-link">Proventos</a>
+    <a href="rentabilidade.html" class="nav-link">Rentabilidade</a>
+  </nav>
+
+  <main class="dashboard-container">
+    <section class="card card-total">
+      <h2>Valor total investido</h2>
+      <p id="valor-total-geral" class="valor-total-geral">R$ 0,00</p>
+    </section>
+
+    <section class="card">
+      <header class="card-header">
+        <h2>Meus Ativos</h2>
+        <span id="total-ativos-info" class="subinfo"></span>
+      </header>
+
+      <div id="lista-classes" class="lista-classes">
+        <!-- As classes de ativo serão inseridas aqui via JS -->
+      </div>
+    </section>
+
+    <p id="dashboard-message" class="form-message"></p>
+  </main>
+
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
