@@ -22,6 +22,9 @@ public class Dividendo {
     @JoinColumn(name = "ativo_ticker")
     private Ativo ativo;
 
+    @Transient
+    private Double valorTotalRecebido;
+
     public Dividendo() {
     }
 
@@ -71,5 +74,13 @@ public class Dividendo {
 
     public void setAtivo(Ativo ativo) {
         this.ativo = ativo;
+    }
+
+    public Double getValorTotalRecebido() {
+        return valorTotalRecebido;
+    }
+
+    public void setValorTotalRecebido(Double valorTotalRecebido) {
+        this.valorTotalRecebido = valorTotalRecebido;
     }
 }

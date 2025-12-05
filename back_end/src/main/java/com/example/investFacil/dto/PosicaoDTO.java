@@ -6,8 +6,8 @@ public class PosicaoDTO {
     private Double valorTotal;
     private String dataAtualizacao;
 
-    private Long carteiraId;   // FK
-    private String ticker;     // FK
+    private Long carteiraId;
+    private String ticker;
 
     public PosicaoDTO() {
     }

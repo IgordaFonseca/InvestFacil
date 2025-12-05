@@ -6,4 +6,6 @@ import java.util.List;
 
 public interface TransacaoRepository extends JpaRepository<Transacao, Long> {
     List<Transacao> findByCarteiraIdAndAtivoTicker(Long carteiraId, String ticker);
+
+    void deleteByCarteiraId(Long carteiraId);
 }

@@ -19,6 +19,31 @@ public class TransacaoService {
     private final PosicaoRepository posicaoRepository;
     private final CarteiraRepository carteiraRepository;
     private final AtivoRepository ativoRepository;
+    private final ClasseAtivoRepository classeAtivoRepository;
+
+    private Ativo criarAtivoBasico(TransacaoDTO dto) {
+        RendaVariavel a = new RendaVariavel();
+        a.setTicker(dto.getTicker());
+        a.setNome(dto.getTicker());
+        a.setSetor("Não informado");
+        a.setBolsa("B3");
+        a.setValorAtual(dto.getPrecoUnitario());
+
+        ClasseAtivo classe = classeAtivoRepository.findById(1L)
+                .orElse(null);
+        a.setClasseAtivo(classe);
+
+        return ativoRepository.save(a);
+    }
+
+    private Posicao criarPosicaoNova(Carteira carteira, Ativo ativo) {
+        Posicao p = new Posicao();
+        p.setCarteira(carteira);
+        p.setAtivo(ativo);
+        p.setQuantidade(0);
+        p.setPrecoMedio(0.0);
+        return posicaoRepository.save(p);
+    }
 
     private int safeInt(Integer value) {
         return value == null ? 0 : value;
@@ -31,30 +56,29 @@ public class TransacaoService {
     public TransacaoService(TransacaoRepository transacaoRepository,
                             PosicaoRepository posicaoRepository,
                             CarteiraRepository carteiraRepository,
-                            AtivoRepository ativoRepository) {
+                            AtivoRepository ativoRepository,
+            ClasseAtivoRepository classeAtivoRepository) {
         this.transacaoRepository = transacaoRepository;
         this.posicaoRepository = posicaoRepository;
         this.carteiraRepository = carteiraRepository;
         this.ativoRepository = ativoRepository;
+        this.classeAtivoRepository = classeAtivoRepository;
     }
 
     public List<Transacao> listarTodas() {
         return transacaoRepository.findAll();
     }
 
-    // POST – cria transação e atualiza posição
     @Transactional
     public Transacao registrar(TransacaoDTO dto) {
 
         Transacao t = new Transacao();
 
-        // tipo (enum)
         if (dto.getTipo() != null) {
             TipoTransacao tipoEnum = TipoTransacao.valueOf(dto.getTipo().toUpperCase());
             t.setTipo(tipoEnum);
         }
 
-        // data
         if (dto.getData() != null) {
             t.setData(LocalDate.parse(dto.getData()));
         }
@@ -67,11 +91,19 @@ public class TransacaoService {
         t.setPrecoUnitario(preco);
         t.setTaxa(taxa);
 
-        Carteira carteira = carteiraRepository.findById(dto.getCarteiraId()).orElse(null);
-        Ativo ativo = ativoRepository.findById(dto.getTicker()).orElse(null);
+        Carteira carteira = carteiraRepository.findById(dto.getCarteiraId())
+                .orElseThrow(() -> new RuntimeException("Carteira não encontrada"));
+
+        Ativo ativo = ativoRepository.findById(dto.getTicker())
+                .orElseGet(() -> criarAtivoBasico(dto));
+
 
         t.setCarteira(carteira);
         t.setAtivo(ativo);
+
+        Posicao posicao = posicaoRepository
+                .findByCarteiraIdAndAtivoTicker(carteira.getId(), ativo.getTicker())
+                .orElseGet(() -> criarPosicaoNova(carteira, ativo));
 
         Transacao salva = transacaoRepository.save(t);
 
@@ -82,7 +114,6 @@ public class TransacaoService {
         return salva;
     }
 
-    // PUT – atualiza transação e recalcula posição
     @Transactional
     public Transacao atualizar(Long id, TransacaoDTO dto) {
         Transacao original = transacaoRepository.findById(id).orElse(null);
@@ -90,11 +121,9 @@ public class TransacaoService {
             return null;
         }
 
-        // guardar carteira+ativo antigos para recalcular depois se mudarem
         Carteira carteiraAntiga = original.getCarteira();
         Ativo ativoAntigo = original.getAtivo();
 
-        // atualizar campos
         if (dto.getTipo() != null) {
             TipoTransacao tipoEnum = TipoTransacao.valueOf(dto.getTipo().toUpperCase());
             original.setTipo(tipoEnum);
@@ -128,16 +157,14 @@ public class TransacaoService {
 
         Transacao salva = transacaoRepository.save(original);
 
-        // carteira/ativo atualizados
         Carteira carteiraNova = salva.getCarteira();
         Ativo ativoNovo = salva.getAtivo();
 
-        // se mudou de carteira/ativo, recalcula antiga e nova
+
         if (carteiraAntiga != null && ativoAntigo != null) {
             recalcularPosicao(carteiraAntiga, ativoAntigo);
         }
         if (carteiraNova != null && ativoNovo != null) {
-            // evita recalcular duas vezes o mesmo par
             if (carteiraNova != carteiraAntiga || ativoNovo != ativoAntigo) {
                 recalcularPosicao(carteiraNova, ativoNovo);
             }
@@ -145,8 +172,6 @@ public class TransacaoService {
 
         return salva;
     }
-
-    // DELETE – remove transação e recalcula posição
     @Transactional
     public void deletar(Long id) {
         Transacao t = transacaoRepository.findById(id).orElse(null);
@@ -164,24 +189,15 @@ public class TransacaoService {
         }
     }
 
-    /**
-     * Recalcula TODAS as posições do sistema com base nas transações já existentes no banco.
-     * - Limpa a tabela de posições
-     * - Agrupa por (carteira, ativo)
-     * - Chama o recalcularPosicao(...) para cada par
-     */
     @Transactional
     public void recalcularTodasAsPosicoes() {
-        // Remove todas as posições atuais
         posicaoRepository.deleteAll();
 
-        // Busca todas as transações já gravadas
         List<Transacao> todasTransacoes = transacaoRepository.findAll();
         if (todasTransacoes.isEmpty()) {
             return;
         }
 
-        // Usamos um Set para não recalcular várias vezes o mesmo par carteira+ativo
         Set<String> paresProcessados = new HashSet<>();
 
         for (Transacao t : todasTransacoes) {
@@ -197,22 +213,16 @@ public class TransacaoService {
                 continue;
             }
 
-            // Marca como já processado
             paresProcessados.add(chave);
-
-            // Recalcula posição para esse par carteira+ativo
             recalcularPosicao(carteira, ativo);
         }
     }
 
-
-    // Recalcula a posição do zero com base em TODAS as transações daquela carteira+ativo
     private void recalcularPosicao(Carteira carteira, Ativo ativo) {
 
         List<Transacao> transacoes = transacaoRepository
                 .findByCarteiraIdAndAtivoTicker(carteira.getId(), ativo.getTicker());
 
-        // se não tem mais transação, apaga a posição (se existir)
         if (transacoes.isEmpty()) {
             posicaoRepository.findByCarteiraIdAndAtivoTicker(carteira.getId(), ativo.getTicker())
                     .ifPresent(posicaoRepository::delete);
@@ -241,7 +251,6 @@ public class TransacaoService {
                 int novaQtd = quantidade - qtdTrans;
                 if (novaQtd < 0) novaQtd = 0;
                 quantidade = novaQtd;
-                // regra simples: preço médio não muda na venda
             }
         }
 
@@ -259,5 +268,6 @@ public class TransacaoService {
         posicao.setDataAtualizacao(LocalDate.now());
 
         posicaoRepository.save(posicao);
+
     }
 }

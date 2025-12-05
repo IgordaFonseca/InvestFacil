@@ -5,9 +5,9 @@ public class DividendoDTO {
     private String dataPagamento;
     private Double valorPago;
 
-    private String ticker; // opcional, se quiser relacionar ao ativo
+    private String ticker;
 
-    private Long carteiraId;        // FK para Carteira
+    private Long carteiraId;
 
 
     public DividendoDTO() {}

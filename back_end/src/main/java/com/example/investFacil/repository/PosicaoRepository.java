@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Optional;
 
 public interface PosicaoRepository extends JpaRepository<Posicao, Long> {
-    List<Posicao> findByCarteiraId(Long carteiraId);
     Optional<Posicao> findByCarteiraIdAndAtivoTicker(Long carteiraId, String ticker);
+    List<Posicao> findByCarteiraId(Long carteiraId);
+
+    void deleteByCarteiraId(Long carteiraId);
 }

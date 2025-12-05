@@ -1,27 +1,12 @@
--- =========================================
--- USUÁRIO
--- =========================================
+
 INSERT INTO usuario (cpf, nome, email, senha)
 VALUES ('11111111111', 'Igor Fonseca', 'igor@example.com', '123456');
 
--- =========================================
--- CLASSES DE ATIVO
--- 1 = Ação
--- 2 = Fundo Imobiliário
--- 3 = ETF
--- 4 = Renda Fixa
--- =========================================
 INSERT INTO classe_ativo (id, nome) VALUES (1, 'Ação');
 INSERT INTO classe_ativo (id, nome) VALUES (2, 'Fundo Imobiliário');
 INSERT INTO classe_ativo (id, nome) VALUES (3, 'ETF');
 INSERT INTO classe_ativo (id, nome) VALUES (4, 'Renda Fixa');
 
--- =========================================
--- ATIVOS (PAI) - TABELA: ativo
--- Só os campos do Ativo: ticker, nome, classe_id
--- =========================================
-
--- 6 AÇÕES (classe_id = 1)
 INSERT INTO ativo (ticker, nome, classe_id)
 VALUES ('PETR4',  'Petrobras PN', 1);
 
@@ -61,15 +46,7 @@ VALUES ('TESOURO2029', 'Tesouro Prefixado 2029', 4);
 INSERT INTO ativo (ticker, nome, classe_id)
 VALUES ('CDBBX2026',   'CDB Banco X 2026', 4);
 
--- =========================================
--- RENDA VARIÁVEL (FILHA) - TABELA: renda_variavel
--- Campos: ticker (PK/FK), setor, bolsa, valorAtual
--- =========================================
 
--- RENDA VARIÁVEL (FILHA) - TABELA: renda_variavel
--- Campos: ticker, setor, bolsa, valor_atual
-
--- 6 AÇÕES
 INSERT INTO renda_variavel (ticker, setor, bolsa, valor_atual)
 VALUES ('PETR4',  'Petróleo, Gás e Biocombustíveis', 'B3', 30.00);
 
@@ -103,35 +80,16 @@ INSERT INTO renda_variavel (ticker, setor, bolsa, valor_atual)
 VALUES ('BOVA11', 'ETF Ibovespa', 'B3', 110.00);
 
 
--- =========================================
--- RENDA FIXA (FILHA) - TABELA: renda_fixa (se existir)
--- vou inserir só o ticker; demais campos podem ficar nulos
--- =========================================
 INSERT INTO renda_fixa (ticker)
 VALUES ('TESOURO2029');
 
 INSERT INTO renda_fixa (ticker)
 VALUES ('CDBBX2026');
 
--- =========================================
--- CARTEIRA (id fixo = 1)
--- =========================================
-INSERT INTO carteira (id, nome, data_criacao, usuario_cpf)
-VALUES (1, 'Carteira Principal', '2025-01-10', '11111111111');
 
--- =========================================
--- TRANSACOES (tabela: transacao)
--- PETR4 e MGLU3 com duas transações para mesma posição
--- =========================================
+INSERT INTO carteira ( nome, data_criacao, usuario_cpf)
+VALUES ( 'Carteira Principal', '2025-01-10', '11111111111');
 
--- PETR4 – 2 compras
--- =========================================
--- TRANSACOES (tabela: transacao)
--- PETR4 e MGLU3 com duas transações para mesma posição
--- Campos: tipo, data, quantidade, preco_unitario, taxa, preco_total, carteira_id, ativo_ticker
--- =========================================
-
--- PETR4 – 2 compras
 INSERT INTO transacao (tipo, data, quantidade, preco_unitario, taxa, preco_total, carteira_id, ativo_ticker)
 VALUES ('COMPRA', '2025-01-10', 100, 27.50, 2.0, 2752.0, 1, 'PETR4');  -- 100*27.5 + 2.0
 
@@ -185,10 +143,6 @@ VALUES ('COMPRA', '2025-01-30', 5, 1000.00, 0.0, 5000.0, 1, 'TESOURO2029'); -- 5
 INSERT INTO transacao (tipo, data, quantidade, preco_unitario, taxa, preco_total, carteira_id, ativo_ticker)
 VALUES ('COMPRA', '2025-02-01', 10, 500.00, 0.0, 5000.0, 1, 'CDBBX2026');  -- 10*500
 
--- =========================================
--- DIVIDENDOS INICIAIS
--- =========================================
--- Campos: data_com, data_pagamento, valor_pago, carteira_id, ativo_ticker
 
 INSERT INTO dividendo (data_com, data_pagamento, valor_pago, carteira_id, ativo_ticker)
 VALUES ('2025-02-10', '2025-02-15', 50.00, 1, 'PETR4');

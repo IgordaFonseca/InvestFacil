@@ -34,7 +34,13 @@ public class DividendoService {
     }
 
     public List<Dividendo> listarTodos() {
-        return dividendoRepository.findAll();
+        List<Dividendo> lista = dividendoRepository.findAll();
+
+        for (Dividendo d : lista) {
+            preencherValorTotalRecebido(d);
+        }
+
+        return lista;
     }
 
     public Dividendo buscarPorId(Long id) {
@@ -56,12 +62,14 @@ public class DividendoService {
         dividendo.setDataCom(LocalDate.parse(dto.getDataCom()));
         dividendo.setDataPagamento(LocalDate.parse(dto.getDataPagamento()));
         dividendo.setValorPago(dto.getValorPago());
+        Dividendo salvo = dividendoRepository.save(dividendo);
 
-        dividendo = dividendoRepository.save(dividendo);
+        ///dividendo = dividendoRepository.save(dividendo);
+        preencherValorTotalRecebido(salvo);
 
         atualizarRentabilidadePosicao(carteira.getId(), ativo.getTicker());
 
-        return dividendo;
+        return salvo;
     }
 
     @Transactional
@@ -157,4 +165,32 @@ public class DividendoService {
             atualizarRentabilidadePosicao(carteiraId, ticker);
         }
     }
+
+    private void preencherValorTotalRecebido(Dividendo d) {
+        if (d == null || d.getCarteira() == null || d.getAtivo() == null) {
+            return;
+        }
+
+        Long carteiraId = d.getCarteira().getId();
+        String ticker = d.getAtivo().getTicker();
+
+        if (carteiraId == null || ticker == null) {
+            return;
+        }
+
+        var optPosicao = posicaoRepository.findByCarteiraIdAndAtivoTicker(carteiraId, ticker);
+
+        int quantidade = optPosicao
+                .map(Posicao::getQuantidade)
+                .orElse(0);
+
+        Double valorPago = d.getValorPago(); // valor por cota
+        if (valorPago == null) {
+            valorPago = 0.0;
+        }
+
+        double total = quantidade * valorPago;
+        d.setValorTotalRecebido(total);
+    }
+
 }

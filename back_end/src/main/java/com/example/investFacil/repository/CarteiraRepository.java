@@ -6,4 +6,5 @@ import java.util.List;
 
 public interface CarteiraRepository extends JpaRepository<Carteira, Long> {
     List<Carteira> findByUsuarioCpf(String cpf);
+
 }

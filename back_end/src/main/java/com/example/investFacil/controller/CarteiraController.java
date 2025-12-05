@@ -6,6 +6,7 @@ import com.example.investFacil.repository.UsuarioRepository;
 import com.example.investFacil.repository.CarteiraRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import com.example.investFacil.service.CarteiraService;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -15,14 +16,17 @@ import java.util.List;
 @CrossOrigin(origins = "*")
 public class CarteiraController {
 
+    private final CarteiraService carteiraService;
     private final CarteiraRepository carteiraRepository;
     private final UsuarioRepository usuarioRepository;
 
     public CarteiraController(CarteiraRepository carteiraRepository,
-                              UsuarioRepository usuarioRepository) {
+                              UsuarioRepository usuarioRepository, CarteiraService carteiraService) {
         this.carteiraRepository = carteiraRepository;
         this.usuarioRepository = usuarioRepository;
+        this.carteiraService = carteiraService;
     }
+
 
     @GetMapping
     public List<Carteira> listar() {
@@ -34,6 +38,12 @@ public class CarteiraController {
         return carteiraRepository.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/usuario/{cpf}")
+    public ResponseEntity<List<CarteiraDTO>> listarPorUsuario(@PathVariable String cpf) {
+        List<CarteiraDTO> carteiras = this.carteiraService.listarPorUsuario(cpf);
+        return ResponseEntity.ok(carteiras);
     }
 
     // cria carteira para um usuário
@@ -74,7 +84,9 @@ public class CarteiraController {
     }
 
     @DeleteMapping("/{id}")
-    public void deletar(@PathVariable Long id) {
-        carteiraRepository.deleteById(id);
+    public ResponseEntity<Void> deletar(@PathVariable Long id) {
+        carteiraService.excluirCarteira(id);
+        return ResponseEntity.noContent().build();
     }
+
 }

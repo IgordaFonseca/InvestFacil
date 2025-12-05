@@ -8,7 +8,6 @@ public class TransacaoDTO {
     private Double taxa;
 
     private String ticker;
-    // FK para Ativo
 
     private Long carteiraId;
 

@@ -2,9 +2,13 @@ package com.example.investFacil.dto;
 
 public class CarteiraDTO {
 
+    private Long id;
+
+
     private String nome;
     private String dataCriacao; // formato yyyy-MM-dd
     private String usuarioCpf;  // FK
+
 
     public CarteiraDTO() {}
 
@@ -30,5 +34,13 @@ public class CarteiraDTO {
 
     public void setUsuarioCpf(String usuarioCpf) {
         this.usuarioCpf = usuarioCpf;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 }

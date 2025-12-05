@@ -40,22 +40,6 @@ public class Usuario {
 
     }
 
-    /*public void adicionarCarteira(Carteira carteira){
-        carteiras.add(carteira);
-    }
-
-    public void removerCarteira(Carteira carteira){
-        carteiras.remove(carteira);
-    }
-
-    public void removerCarteira(int id){
-        for(Carteira c: carteiras){
-            if(c.getId() == id){
-                carteiras.remove(c);
-            }
-        }
-    }*/
-
     public void listarCarteiras(){
         for(Carteira c: carteiras){
             c.toString();

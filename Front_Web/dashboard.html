@@ -1,56 +1,206 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8" />
   <title>InvestFacil - Dashboard</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
 </head>
-<body class="dashboard-body">
-  <header class="topbar">
-  <div class="topbar-left">
-    <div class="logo-text topbar-logo">InvestFacil</div>
 
-    <div class="carteira-selector">
-      <label for="select-carteira">Carteira:</label>
-      <select id="select-carteira"></select>
+<body class="dashboard-body">
+  <div class="app-topbar">
+    <div class="app-topbar-left">
+      <span class="app-name">InvestFacil</span>
+
+      <div class="carteira-selector">
+        <label for="select-carteira">Carteira:</label>
+        <select id="select-carteira"></select>
+      </div>
+
+      <button id="btn-criar-carteira" class="btn-header">Nova carteira</button>
+      <button id="btn-excluir-carteira" class="btn-header btn-danger">Excluir carteira</button>
+
+      <button id="logout-btn" class="btn-logout">Sair</button>
+    </div>
+  </div>
+
+  <div class="section-bar">
+    <div class="section-buttons">
+      <button class="section-btn section-btn-active" data-section="resumo">Resumo</button>
+      <button class="section-btn" data-section="proventos">Proventos</button>
+      <button class="section-btn" data-section="rentabilidade">Rentabilidade</button>
     </div>
 
-    <!-- BOTÃO DE LOGOUT AQUI -->
-    <button id="btn-logout" class="btn-logout">Sair</button>
+    <div class="section-total">
+      <span class="section-total-label">Valor total investido</span>
+      <span id="valor-total-geral" class="section-total-value">R$ 0,00</span>
+    </div>
   </div>
-
-  <div class="topbar-right">
-    <span id="usuario-nome-label"></span>
-  </div>
-</header>
-
-
-  <nav class="dashboard-nav">
-    <a href="dashboard.html" class="nav-link nav-link-active">Resumo</a>
-    <a href="dividendos.html" class="nav-link">Proventos</a>
-    <a href="rentabilidade.html" class="nav-link">Rentabilidade</a>
-  </nav>
 
   <main class="dashboard-container">
-    <section class="card card-total">
-      <h2>Valor total investido</h2>
-      <p id="valor-total-geral" class="valor-total-geral">R$ 0,00</p>
+    <section id="section-resumo" class="dashboard-section active">
+      <section class="card">
+        <header class="card-header">
+          <h2>Meus Ativos</h2>
+          <span id="total-ativos-info" class="subinfo"></span>
+        </header>
+
+        <div id="lista-classes" class="lista-classes">
+        </div>
+      </section>
+
+      <p id="dashboard-message" class="form-message"></p>
     </section>
 
-    <section class="card">
-      <header class="card-header">
-        <h2>Meus Ativos</h2>
-        <span id="total-ativos-info" class="subinfo"></span>
-      </header>
+    <section id="section-proventos" class="dashboard-section">
+      <section class="card">
+        <header class="card-header">
+          <h2>Proventos</h2>
+          <span class="subinfo">
+            Lista de proventos (dividendos, JCP etc.) agrupados por ativo.
+          </span>
+        </header>
 
-      <div id="lista-classes" class="lista-classes">
-        <!-- As classes de ativo serão inseridas aqui via JS -->
-      </div>
+        <div class="proventos-resumo">
+          <div class="proventos-resumo-item">
+            <span class="label">Total de proventos</span>
+            <span id="proventos-total-geral" class="valor">R$ 0,00</span>
+          </div>
+           <button type="button" class="btn-header" id="btn-add-provento">
+            + Adicionar provento
+          </button>
+        </div>
+
+        <div id="proventos-lista" class="proventos-lista">
+        </div>
+
+        <p id="proventos-message" class="form-message"></p>
+
+      </section>
     </section>
 
-    <p id="dashboard-message" class="form-message"></p>
+    <section id="section-rentabilidade" class="dashboard-section">
+      <section class="card">
+        <header class="card-header">
+          <h2>Rentabilidade</h2>
+          <span class="subinfo">
+            Valorização da carteira com base no preço atual dos ativos.
+          </span>
+        </header>
+
+        <div class="rentab-resumo">
+          <div class="rentab-resumo-item">
+            <span class="label">Resultado total (incluindo proventos)</span>
+            <span id="rentab-resultado-total" class="valor">R$ 0,00</span>
+          </div>
+          <div class="rentab-resumo-item">
+            <span class="label">Proventos recebidos</span>
+            <span id="rentab-proventos-total" class="valor">R$ 0,00</span>
+          </div>
+          <div class="rentab-resumo-item">
+            <span class="label">Rentabilidade</span>
+            <span id="rentab-percentual" class="valor">0,00%</span>
+          </div>
+        </div>
+
+        <div id="rentab-tabela-container" class="rentab-tabela-container">
+          <table class="rentab-tabela">
+            <thead>
+              <tr>
+                <th>Ativo</th>
+                <th>Quant.</th>
+                <th>Preço médio</th>
+                <th>Preço atual</th>
+                <th>Valor investido</th>
+                <th>Valor atual</th>
+                <th>Resultado</th>
+                <th>Rentab. %</th>
+              </tr>
+            </thead>
+            <tbody id="rentab-tabela-body"></tbody>
+          </table>
+        </div>
+
+        <p id="rentab-message" class="form-message"></p>
+      </section>
+    </section>
+
+
   </main>
+
+  <div id="modal-transacao" class="modal hidden">
+    <div class="modal-content">
+      <h3 id="modal-transacao-titulo">Nova transação</h3>
+      <form id="form-transacao">
+        <input type="hidden" id="transacao-modo" />
+        <input type="hidden" id="transacao-ticker" />
+
+        <div class="modal-field">
+          <label>Ativo</label>
+          <span id="transacao-ativo-label"></span>
+        </div>
+
+        <div class="modal-field">
+          <label for="transacao-quantidade">Quantidade</label>
+          <input type="number" id="transacao-quantidade" min="1" required />
+        </div>
+
+        <div class="modal-field">
+          <label for="transacao-preco">Preço por cota</label>
+          <input type="number" id="transacao-preco" step="0.01" min="0" required />
+        </div>
+
+        <div class="modal-field">
+          <label for="transacao-data">Data</label>
+          <input type="date" id="transacao-data" required />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="modal-transacao-cancelar">Cancelar</button>
+          <button type="submit" class="btn-confirmar">Confirmar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<div id="modal-provento" class="modal hidden">
+  <div class="modal-content">
+    <h2>Registrar provento</h2>
+
+    <form id="form-provento">
+      <div class="form-group">
+        <label for="provento-ticker">Ticker</label>
+        <input id="provento-ticker" type="text" required />
+      </div>
+
+      <div class="form-group">
+        <label for="provento-data-com">Data COM</label>
+        <input id="provento-data-com" type="date" required />
+      </div>
+
+      <div class="form-group">
+        <label for="provento-data-pagamento">Data de pagamento</label>
+        <input id="provento-data-pagamento" type="date" required />
+      </div>
+
+      <div class="form-group">
+        <label for="provento-valor">Valor pago (por cota)</label>
+        <input id="provento-valor" type="number" step="0.01" min="0" required />
+      </div>
+
+      <div class="modal-actions">
+        <button type="button"
+                id="modal-provento-cancelar"
+                class="btn-logout">
+          Cancelar
+        </button>
+        <button type="submit" class="btn-header">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
 
   <script src="js/dashboard.js"></script>
 </body>
+
 </html>

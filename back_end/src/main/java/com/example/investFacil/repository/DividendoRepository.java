@@ -7,4 +7,5 @@ import java.util.List;
 public interface DividendoRepository extends JpaRepository<Dividendo, Long> {
     List<Dividendo> findByCarteiraIdAndAtivoTicker(Long carteiraId, String ticker);
 
+    void deleteByCarteiraId(Long carteiraId);
 }
